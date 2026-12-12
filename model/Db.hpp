@@ -86,6 +86,7 @@ namespace glabels::model
 
                 static QString userTemplateFileName( const QString& brand, const QString& part );
                 static void registerUserTemplate( const Template &tmplate );
+                static void registerNewUserTemplate( const Template &tmplate );
                 static void deleteUserTemplateByBrandPart( const QString& brand,
                                                            const QString& part );
 

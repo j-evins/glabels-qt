@@ -1598,7 +1598,7 @@ namespace glabels
 
                 if ( auto td = dynamic_cast<TemplateDesigner*>( wizard() ) )
                 {
-                        model::Db::registerUserTemplate( td->buildTemplate() );
+                        model::Db::registerNewUserTemplate( td->buildTemplate() );
                 }
                 return true;
         }
