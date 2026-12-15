@@ -378,7 +378,20 @@ namespace glabels
                 QString brand = field( "name.brand" ).toString();
                 QString part = field( "name.part" ).toString();
                 QString description = field( "name.description" ).toString();
-                QString paperId = model::Db::lookupPaperIdFromName( field( "pageSize.pageSize" ).toString() );
+                QString pageSize = field( "pageSize.pageSize" ).toString();
+                QString paperId;
+                if ( pageSize == tr("Other") )
+                {
+                        paperId = "other";
+                }
+                else if ( pageSize == tr("Roll") )
+                {
+                        paperId = "roll";
+                }
+                else
+                {
+                        paperId = model::Db::lookupPaperIdFromName( pageSize );
+                }
                 model::Distance pageW( field( "pageSize.w" ).toDouble(), units );
                 model::Distance pageH( field( "pageSize.h" ).toDouble(), units );
                 model::Distance pageRollW( field( "pageSize.rollW" ).toDouble(), units );
@@ -527,7 +540,18 @@ namespace glabels
                 setField( "name.part",        tmplate.part() + QString(" (%1)").arg( tr("Copy") ) );
                 setField( "name.description", tmplate.description() );
 
-                setField( "pageSize.pageSize", model::Db::lookupPaperNameFromId( tmplate.paperId() ) );
+                if ( tmplate.paperId() == "other" )
+                {
+                        setField( "pageSize.pageSize", tr("Other") );
+                }
+                else if ( tmplate.paperId() == "roll" )
+                {
+                        setField( "pageSize.pageSize", tr("Roll") );
+                }
+                else
+                {
+                        setField( "pageSize.pageSize", model::Db::lookupPaperNameFromId( tmplate.paperId() ) );
+                }
                 setField( "pageSize.w",        tmplate.pageWidth().inUnits( units ) );
                 setField( "pageSize.h",        tmplate.pageHeight().inUnits( units ) );
                 setField( "pageSize.rollW",    tmplate.rollWidth().inUnits( units ) );

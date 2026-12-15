@@ -205,6 +205,10 @@ namespace glabels::model
                                         .arg(units.toTrName());
                         }
                 }
+                else if ( mIsRoll )
+                {
+                        return tr("Roll");
+                }
 
                 return  Db::lookupPaperNameFromId( mPaperId );
         }
