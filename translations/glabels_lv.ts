@@ -398,7 +398,7 @@
     </message>
     <message>
         <source>File</source>
-        <translation>Fails</translation>
+        <translation>Datne</translation>
     </message>
     <message>
         <source>Browse...</source>
@@ -1314,7 +1314,7 @@
     </message>
     <message>
         <source>glabels files (*.glabels);;All files (*)</source>
-        <translation>glabels faili (*.glabels);;Visi faili (*)</translation>
+        <translation>glabels datnes (*.glabels);;Visas datnes (*)</translation>
     </message>
     <message>
         <source>Unable to open &quot;</source>
@@ -1780,7 +1780,7 @@
     </message>
     <message>
         <source>&amp;File</source>
-        <translation>&amp;Fails</translation>
+        <translation>&amp;Datne</translation>
     </message>
     <message>
         <source>&amp;View</source>
@@ -1929,11 +1929,11 @@
     </message>
     <message>
         <source>Select merge file</source>
-        <translation>Izvēlēties sapludināšanas failu</translation>
+        <translation>Izvēlēties sapludināšanas datni</translation>
     </message>
     <message>
         <source>All files (*)</source>
-        <translation>Visi faili (*)</translation>
+        <translation>Visas datnes (*)</translation>
     </message>
 </context>
 <context>
@@ -2016,11 +2016,11 @@
     </message>
     <message>
         <source>Image files (*.png *.jpg *.jpeg *.gif *.bmp *.pbm *.pgm *.ppm *.xbm *.xpm *.svg)</source>
-        <translation>Attēlu faili (*.png *.jpg *.jpeg *.gif *.bmp *.pbm *.pgm *.ppm *.xbm *.xpm *.svg)</translation>
+        <translation>Attēlu datnes (*.png *.jpg *.jpeg *.gif *.bmp *.pbm *.pgm *.ppm *.xbm *.xpm *.svg)</translation>
     </message>
     <message>
         <source>All files (*)</source>
-        <translation>Visi faili (*)</translation>
+        <translation>Visas datnes (*)</translation>
     </message>
     <message>
         <source>PNG - Portable Network Graphics (*.png)</source>
@@ -2064,7 +2064,7 @@
     </message>
     <message>
         <source>gLabels - Select image file</source>
-        <translation>gLabels — izvēlēties attēla failu</translation>
+        <translation>gLabels — izvēlēties attēla datni</translation>
     </message>
     <message>
         <source>Set image</source>
@@ -2123,11 +2123,11 @@
     </message>
     <message>
         <source>Print to file (PDF)</source>
-        <translation>Drukāt failā (PDF)</translation>
+        <translation>Drukāt datnē (PDF)</translation>
     </message>
     <message>
         <source>PDF files (*.pdf);;All files (*)</source>
-        <translation>PDF faili (*.pdf);;Visi faili (*)</translation>
+        <translation>PDF datnes (*.pdf);;Visas datnes (*)</translation>
     </message>
     <message>
         <source>%1 already exists.</source>
@@ -2165,7 +2165,7 @@
     </message>
     <message>
         <source>Be sure to include a detailed description of the problem and how to recreate it.  Attach any screenshots and/or example glabels project files that may illustrate the problem.</source>
-        <translation>Noteikti iekļaujiet detalizētu problēmas aprakstu un to, kā to atkārtot.  Pievienojiet ekrānuzņēmumus un/vai glabels projektu failu piemērus, kas var ilustrēt problēmu.</translation>
+        <translation>Noteikti iekļaujiet detalizētu problēmas aprakstu un to, kā to atkārtot.  Pievienojiet ekrānattēlus un/vai glabels projektu datņu piemērus, kas var ilustrēt problēmu.</translation>
     </message>
     <message>
         <source>Before submitting a report, look through the existing issues for similar or related bugs.  If the issue has already been reported, please consider contributing to its report instead.  Otherwise, create a new issue report. Please paste the following information into the issue description.</source>
@@ -2846,7 +2846,7 @@
     <name>glabels::model::Model</name>
     <message>
         <source>Untitled</source>
-        <translation>Nenosaukts</translation>
+        <translation>Bez nosaukuma</translation>
     </message>
 </context>
 <context>
@@ -2882,7 +2882,7 @@
     </message>
     <message>
         <source>gLabels project files to open, optionally.</source>
-        <translation>gLabels projektu faili, ko atvērt (neobligāti).</translation>
+        <translation>gLabels projektu datnes, ko atvērt (neobligāti).</translation>
     </message>
 </context>
 </TS>
