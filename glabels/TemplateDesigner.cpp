@@ -104,6 +104,9 @@ namespace
         const model::Distance defaultCdR2      = model::Distance::in(0.8125);
         const model::Distance defaultCdClip    = model::Distance::in(0);
 
+        const model::Distance defaultRollRectW = model::Distance::mm(29);
+        const model::Distance defaultRollRectH = model::Distance::mm(90);
+        const model::Distance defaultRollW     = model::Distance::mm(32);
 }
 
 
@@ -255,6 +258,50 @@ namespace glabels
 
 
         ///
+        /// Determine page width
+        ///
+        double TemplateDesigner::pageWidth()
+        {
+                // Note: all distance units are the same in wizard, so no conversions needed
+                if ( field("pageSize.standardPageSize").toBool() )
+                {
+                        auto paper = model::Db::lookupPaperFromName( field( "pageSize.pageSize" ).toString() );
+                        return paper.width().inUnits( model::Settings::units() );
+                }
+                else if ( field("pageSize.customPageSize").toBool() )
+                {
+                        return field( "pageSize.customW" ).toDouble();
+                }
+                else
+                {
+                        return field( "pageSize.rollPageW" ).toDouble();
+                }
+        }
+
+
+        ///
+        /// Determine page height
+        ///
+        double TemplateDesigner::pageHeight()
+        {
+                // Note: all distance units are the same in wizard, so no conversions needed
+                if ( field("pageSize.standardPageSize").toBool() )
+                {
+                        auto paper = model::Db::lookupPaperFromName( field( "pageSize.pageSize" ).toString() );
+                        return paper.height().inUnits( model::Settings::units() );
+                }
+                else if ( field("pageSize.customPageSize").toBool() )
+                {
+                        return field( "pageSize.customH" ).toDouble();
+                }
+                else
+                {
+                        return field( "pageSize.rollPageH" ).toDouble();
+                }
+        }
+
+
+        ///
         /// Determine width of individual item
         ///
         double TemplateDesigner::itemWidth()
@@ -378,23 +425,26 @@ namespace glabels
                 QString brand = field( "name.brand" ).toString();
                 QString part = field( "name.part" ).toString();
                 QString description = field( "name.description" ).toString();
-                QString pageSize = field( "pageSize.pageSize" ).toString();
+
                 QString paperId;
-                if ( pageSize == tr("Other") )
+                model::Distance pageW( pageWidth(), units );
+                model::Distance pageH( pageHeight(), units );
+                model::Distance pageRollW;
+                if ( field("pageSize.standardPageSize").toBool() )
+                {
+                        QString pageSize = field( "pageSize.pageSize" ).toString();
+                        paperId = model::Db::lookupPaperIdFromName( pageSize );
+                }
+                else if ( field("pageSize.customPageSize").toBool() )
                 {
                         paperId = "other";
                 }
-                else if ( pageSize == tr("Roll") )
-                {
-                        paperId = "roll";
-                }
                 else
                 {
-                        paperId = model::Db::lookupPaperIdFromName( pageSize );
+                        paperId = "roll";
+                        pageRollW = model::Distance( field( "pageSize.rollW" ).toDouble(), units );
                 }
-                model::Distance pageW( field( "pageSize.w" ).toDouble(), units );
-                model::Distance pageH( field( "pageSize.h" ).toDouble(), units );
-                model::Distance pageRollW( field( "pageSize.rollW" ).toDouble(), units );
+
 
                 auto t = model::Template( brand, part, description, paperId, pageW, pageH, pageRollW, "", true );
 
@@ -542,19 +592,23 @@ namespace glabels
 
                 if ( tmplate.paperId() == "other" )
                 {
-                        setField( "pageSize.pageSize", tr("Other") );
+                        setField( "pageSize.customPageSize", true );
+                        setField( "pageSize.customW", tmplate.pageWidth().inUnits( units ) );
+                        setField( "pageSize.customH", tmplate.pageHeight().inUnits( units ) );
                 }
                 else if ( tmplate.paperId() == "roll" )
                 {
-                        setField( "pageSize.pageSize", tr("Roll") );
+                        setField( "pageSize.labelRoll", true );
+                        setField( "pageSize.rollPageW", tmplate.pageWidth().inUnits( units ) );
+                        setField( "pageSize.rollPageH", tmplate.pageHeight().inUnits( units ) );
+                        setField( "pageSize.rollW",     tmplate.rollWidth().inUnits( units ) );
                 }
                 else
                 {
+                        setField( "pageSize.standardPageSize", true );
                         setField( "pageSize.pageSize", model::Db::lookupPaperNameFromId( tmplate.paperId() ) );
                 }
-                setField( "pageSize.w",        tmplate.pageWidth().inUnits( units ) );
-                setField( "pageSize.h",        tmplate.pageHeight().inUnits( units ) );
-                setField( "pageSize.rollW",    tmplate.rollWidth().inUnits( units ) );
+
 
                 auto frame = tmplate.frame();
                 if ( auto frameRect = dynamic_cast<const model::FrameRect*>( frame ) )
@@ -770,43 +824,53 @@ namespace glabels
                 QWidget* widget = new QWidget;
                 setupUi( widget );
 
-                pageSizeCombo->insertItem( 0, tr("Other") );
-                pageSizeCombo->insertItem( 1, tr("Roll") );
-                pageSizeCombo->insertItems( 2, model::Db::paperNames() );
-                pageSizeCombo->setCurrentText( defaultPageSize[ model::Settings::preferedPageSizeFamily() ] );
+                QString stdPageSize = defaultPageSize[ model::Settings::preferedPageSizeFamily() ];
+                auto stdPaper = model::Db::lookupPaperFromName( stdPageSize );
 
-                bool isOther = pageSizeCombo->currentText() == tr("Other");
-                bool isRoll  = pageSizeCombo->currentText() == tr("Roll");
+                pageSizeCombo->insertItems( 0, model::Db::paperNames() );
+                pageSizeCombo->setCurrentText( stdPageSize );
 
-                wSpin->setSuffix( " " + model::Settings::units().toTrName() );
-                wSpin->setDecimals( model::Settings::units().resolutionDigits() );
-                wSpin->setSingleStep( model::Settings::units().resolution() );
-                wSpin->setMaximum( maxPageSize[ model::Settings::units().toEnum() ] );
-                wSpin->setEnabled( isOther || isRoll );
+                pageSizeDescLabel->setText( stdPaper.description( model::Settings::units() ) );
 
-                hSpin->setSuffix( " " + model::Settings::units().toTrName() );
-                hSpin->setDecimals( model::Settings::units().resolutionDigits() );
-                hSpin->setSingleStep( model::Settings::units().resolution() );
-                hSpin->setMaximum( maxPageSize[ model::Settings::units().toEnum() ] );
-                hSpin->setEnabled( isOther || isRoll );
+                customWSpin->setSuffix( " " + model::Settings::units().toTrName() );
+                customWSpin->setDecimals( model::Settings::units().resolutionDigits() );
+                customWSpin->setSingleStep( model::Settings::units().resolution() );
+                customWSpin->setMaximum( maxPageSize[ model::Settings::units().toEnum() ] );
+                customWSpin->setValue( stdPaper.width().inUnits( model::Settings::units() ) ); // Initialize to default from std page size
+
+                customHSpin->setSuffix( " " + model::Settings::units().toTrName() );
+                customHSpin->setDecimals( model::Settings::units().resolutionDigits() );
+                customHSpin->setSingleStep( model::Settings::units().resolution() );
+                customHSpin->setMaximum( maxPageSize[ model::Settings::units().toEnum() ] );
+                customHSpin->setValue( stdPaper.height().inUnits( model::Settings::units() ) ); // Initialize to default from std page size
+
+                rollPageWSpin->setSuffix( " " + model::Settings::units().toTrName() );
+                rollPageWSpin->setDecimals( model::Settings::units().resolutionDigits() );
+                rollPageWSpin->setSingleStep( model::Settings::units().resolution() );
+                rollPageWSpin->setMaximum( maxPageSize[ model::Settings::units().toEnum() ] );
+                rollPageWSpin->setValue( defaultRollRectW.inUnits( model::Settings::units() ) );
+
+                rollPageHSpin->setSuffix( " " + model::Settings::units().toTrName() );
+                rollPageHSpin->setDecimals( model::Settings::units().resolutionDigits() );
+                rollPageHSpin->setSingleStep( model::Settings::units().resolution() );
+                rollPageHSpin->setMaximum( maxPageSize[ model::Settings::units().toEnum() ] );
+                rollPageHSpin->setValue( defaultRollRectH.inUnits( model::Settings::units() ) );
 
                 rollWSpin->setSuffix( " " + model::Settings::units().toTrName() );
                 rollWSpin->setDecimals( model::Settings::units().resolutionDigits() );
                 rollWSpin->setSingleStep( model::Settings::units().resolution() );
                 rollWSpin->setMaximum( maxPageSize[ model::Settings::units().toEnum() ] );
-                rollWSpin->setEnabled( isRoll );
+                rollWSpin->setValue( defaultRollW.inUnits( model::Settings::units() ) );
 
-                if ( pageSizeCombo->currentText() != tr("Other") )
-                {
-                        auto paper = model::Db::lookupPaperFromName( pageSizeCombo->currentText() );
-                        wSpin->setValue( paper.width().inUnits( model::Settings::units() ) );
-                        hSpin->setValue( paper.height().inUnits( model::Settings::units() ) );
-                }
-
-                registerField( "pageSize.pageSize", pageSizeCombo, "currentText" );
-                registerField( "pageSize.w",        wSpin,         "value" );
-                registerField( "pageSize.h",        hSpin,         "value" );
-                registerField( "pageSize.rollW",    rollWSpin,     "value" );
+                registerField( "pageSize.standardPageSize", standardPageSizeRadio, "checked" );
+                registerField( "pageSize.customPageSize",   customPageSizeRadio,   "checked" );
+                registerField( "pageSize.labelRoll",        labelRollRadio,        "checked" );
+                registerField( "pageSize.pageSize",         pageSizeCombo,         "currentText" );
+                registerField( "pageSize.customW",          customWSpin,           "value" );
+                registerField( "pageSize.customH",          customHSpin,           "value" );
+                registerField( "pageSize.rollPageW",        rollPageWSpin,         "value" );
+                registerField( "pageSize.rollPageH",        rollPageHSpin,         "value" );
+                registerField( "pageSize.rollW",            rollWSpin,             "value" );
 
                 connect( pageSizeCombo, &QComboBox::currentTextChanged, this, &TemplateDesignerPageSizePage::onComboChanged );
 
@@ -829,29 +893,8 @@ namespace glabels
 
         void TemplateDesignerPageSizePage::onComboChanged()
         {
-                bool isOther = pageSizeCombo->currentText() == tr("Other");
-                bool isRoll  = pageSizeCombo->currentText() == tr("Roll");
-
-                if ( !isOther && !isRoll )
-                {
-                        auto paper = model::Db::lookupPaperFromName( pageSizeCombo->currentText() );
-                        wSpin->setValue( paper.width().inUnits( model::Settings::units() ) );
-                        hSpin->setValue( paper.height().inUnits( model::Settings::units() ) );
-                }
-
-                if ( !isRoll )
-                {
-                        rollWSpin->setValue( 0 );
-                }
-
-                wLabel->setEnabled( isOther || isRoll );
-                wSpin->setEnabled( isOther || isRoll );
-
-                hLabel->setEnabled( isOther || isRoll );
-                hSpin->setEnabled( isOther || isRoll );
-
-                rollWLabel->setEnabled( isRoll );
-                rollWSpin->setEnabled( isRoll );
+                auto paper = model::Db::lookupPaperFromName( pageSizeCombo->currentText() );
+                pageSizeDescLabel->setText( paper.description( model::Settings::units() ) );
         }
 
 
@@ -946,8 +989,8 @@ namespace glabels
                 if ( auto td = dynamic_cast<TemplateDesigner*>( wizard() ) )
                 {
                         // set realistic limits based on previously chosen page size
-                        double wMax = field("pageSize.w").toDouble();
-                        double hMax = field("pageSize.h").toDouble();
+                        double wMax = td->pageWidth();
+                        double hMax = td->pageHeight();
 
                         wSpin->setMaximum( wMax );
                         hSpin->setMaximum( hMax );
@@ -957,14 +1000,19 @@ namespace glabels
                         xMarginSpin->setMaximum( std::min(wMax,hMax)/4.0 );
                         yMarginSpin->setMaximum( std::min(wMax,hMax)/4.0 );
 
-                        static bool alreadyInitialized = false;
-                        if ( !td->isBasedOnCopy() && !alreadyInitialized )
+                        if ( !td->isBasedOnCopy() )
                         {
-                                alreadyInitialized = true;
-
                                 // Set some realistic defaults
-                                wSpin->setValue( defaultRectW.inUnits( model::Settings::units() ) );
-                                hSpin->setValue( defaultRectH.inUnits( model::Settings::units() ) );
+                                if ( field("pageSize.labelRoll").toBool() )
+                                {
+                                        wSpin->setValue( defaultRollRectW.inUnits( model::Settings::units() ) );
+                                        hSpin->setValue( defaultRollRectH.inUnits( model::Settings::units() ) );
+                                }
+                                else
+                                {
+                                        wSpin->setValue( defaultRectW.inUnits( model::Settings::units() ) );
+                                        hSpin->setValue( defaultRectH.inUnits( model::Settings::units() ) );
+                                }
                                 rSpin->setValue( defaultRectR.inUnits( model::Settings::units() ) );
                                 xWasteSpin->setValue( defaultWaste.inUnits( model::Settings::units() ) );
                                 yWasteSpin->setValue( defaultWaste.inUnits( model::Settings::units() ) );
@@ -1019,20 +1067,24 @@ namespace glabels
                 if ( auto td = dynamic_cast<TemplateDesigner*>( wizard() ) )
                 {
                         // set realistic limits based on previously chosen page size
-                        double wMax = field("pageSize.w").toDouble();
-                        double hMax = field("pageSize.h").toDouble();
+                        double wMax = td->pageWidth();
+                        double hMax = td->pageHeight();
 
                         rSpin->setMaximum( std::min(wMax,hMax)/2.0 );
                         wasteSpin->setMaximum( std::min(wMax,hMax)/4.0 );
                         marginSpin->setMaximum( std::min(wMax,hMax)/4.0 );
 
-                        static bool alreadyInitialized = false;
-                        if ( !td->isBasedOnCopy() && !alreadyInitialized )
+                        if ( !td->isBasedOnCopy() )
                         {
-                                alreadyInitialized = true;
-
                                 // Set some realistic defaults
-                                rSpin->setValue( defaultRoundR.inUnits( model::Settings::units() ) );
+                                if ( field("pageSize.labelRoll").toBool() )
+                                {
+                                        rSpin->setValue( wMax/2.0 );
+                                }
+                                else
+                                {
+                                        rSpin->setValue( defaultRoundR.inUnits( model::Settings::units() ) );
+                                }
                                 wasteSpin->setValue( defaultWaste.inUnits( model::Settings::units() ) );
                                 marginSpin->setValue( defaultMargin.inUnits( model::Settings::units() ) );
                         }
@@ -1089,22 +1141,27 @@ namespace glabels
                 if ( auto td = dynamic_cast<TemplateDesigner*>( wizard() ) )
                 {
                         // set realistic limits based on previously chosen page size
-                        double wMax = field("pageSize.w").toDouble();
-                        double hMax = field("pageSize.h").toDouble();
+                        double wMax = td->pageWidth();
+                        double hMax = td->pageHeight();
 
                         wSpin->setMaximum( wMax );
                         hSpin->setMaximum( hMax );
                         wasteSpin->setMaximum( std::min(wMax,hMax)/4.0 );
                         marginSpin->setMaximum( std::min(wMax,hMax)/4.0 );
 
-                        static bool alreadyInitialized = false;
-                        if ( !td->isBasedOnCopy() && !alreadyInitialized )
+                        if ( !td->isBasedOnCopy() )
                         {
-                                alreadyInitialized = true;
-
                                 // Set some realistic defaults
-                                wSpin->setValue( defaultEllipseW.inUnits( model::Settings::units() ) );
-                                hSpin->setValue( defaultEllipseH.inUnits( model::Settings::units() ) );
+                                if ( field("pageSize.labelRoll").toBool() )
+                                {
+                                        wSpin->setValue( wMax );
+                                        hSpin->setValue( hMax );
+                                }
+                                else
+                                {
+                                        wSpin->setValue( defaultEllipseW.inUnits( model::Settings::units() ) );
+                                        hSpin->setValue( defaultEllipseH.inUnits( model::Settings::units() ) );
+                                }
                                 wasteSpin->setValue( defaultWaste.inUnits( model::Settings::units() ) );
                                 marginSpin->setValue( defaultMargin.inUnits( model::Settings::units() ) );
                         }
@@ -1171,8 +1228,8 @@ namespace glabels
                 if ( auto td = dynamic_cast<TemplateDesigner*>( wizard() ) )
                 {
                         // set realistic limits based on previously chosen page size
-                        double wMax = field("pageSize.w").toDouble();
-                        double hMax = field("pageSize.h").toDouble();
+                        double wMax = td->pageWidth();
+                        double hMax = td->pageHeight();
 
                         r1Spin->setMaximum( std::min(wMax,hMax)/2.0 );
                         r2Spin->setMaximum( std::min(wMax,hMax)/4.0 );
@@ -1181,11 +1238,8 @@ namespace glabels
                         wasteSpin->setMaximum( std::min(wMax,hMax)/4.0 );
                         marginSpin->setMaximum( std::min(wMax,hMax)/4.0 );
 
-                        static bool alreadyInitialized = false;
-                        if ( !td->isBasedOnCopy() && !alreadyInitialized )
+                        if ( !td->isBasedOnCopy() )
                         {
-                                alreadyInitialized = true;
-
                                 // Set some realistic defaults
                                 r1Spin->setValue( defaultCdR1.inUnits( model::Settings::units() ) );
                                 r2Spin->setValue( defaultCdR2.inUnits( model::Settings::units() ) );
@@ -1337,8 +1391,8 @@ namespace glabels
                 if ( auto td = dynamic_cast<TemplateDesigner*>( wizard() ) )
                 {
                         // set realistic limits based on previously chosen values
-                        double pageW = field("pageSize.w").toDouble();
-                        double pageH = field("pageSize.h").toDouble();
+                        double pageW = td->pageWidth();
+                        double pageH = td->pageHeight();
                         double w = td->itemWidth();
                         double h = td->itemHeight();
                         double xWaste = td->itemXWaste();
@@ -1489,8 +1543,8 @@ namespace glabels
                 if ( auto td = dynamic_cast<TemplateDesigner*>( wizard() ) )
                 {
                         // set realistic limits based on previously chosen values
-                        double pageW = field("pageSize.w").toDouble();
-                        double pageH = field("pageSize.h").toDouble();
+                        double pageW = td->pageWidth();
+                        double pageH = td->pageHeight();
                         double w = td->itemWidth();
                         double h = td->itemHeight();
                         double xWaste = td->itemXWaste();

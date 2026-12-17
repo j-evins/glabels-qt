@@ -21,6 +21,8 @@
 
 #include "Paper.hpp"
 
+#include "StrUtil.hpp"
+
 
 namespace glabels::model
 {
@@ -75,6 +77,45 @@ namespace glabels::model
         Paper::Type Paper::type() const
         {
                 return mType;
+        }
+
+
+        QString Paper::description( Units units ) const
+        {
+                QString typeStr;
+                switch ( mType )
+                {
+                case ENVELOPE: typeStr = tr("Envelope"); break;
+                case ROLL:     typeStr = tr("Roll");     break;
+                default:       typeStr = tr("Sheet");    break;
+                }
+
+                if ( mType != ROLL )
+                {
+                        if ( units.toEnum() == Units::IN )
+                        {
+                                QString wStr = StrUtil::formatFraction( mWidth.in() );
+                                QString hStr = StrUtil::formatFraction( mHeight.in() );
+
+                                return QString("%1: %2 x %3 %4")
+                                        .arg(typeStr)
+                                        .arg(wStr)
+                                        .arg(hStr)
+                                        .arg(units.toTrName());
+                        }
+                        else
+                        {
+                                return QString("%1: %2 x %3 %4")
+                                        .arg(typeStr)
+                                        .arg(mWidth.inUnits(units), 0, 'g', 5)
+                                        .arg(mHeight.inUnits(units), 0, 'g', 5)
+                                        .arg(units.toTrName());
+                        }
+                }
+                else
+                {
+                        return typeStr;
+                }
         }
 
 
