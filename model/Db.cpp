@@ -431,6 +431,23 @@ namespace glabels::model
 
                 QString fileName = userTemplateFileName( tmplate.brand(), tmplate.part() );
 
+                // Add template to list of registered templates
+                mUserTemplatesNameMap[ tmplate.name() ] = tmplate;
+                mUserTemplatesNameMap[ tmplate.name() ].setFileName( fileName );
+                mUserTemplatesNameMap[ tmplate.name() ].setIsUserDefined( true );
+        }
+
+
+        void Db::registerNewUserTemplate( const Template& tmplate )
+        {
+                if ( isTemplateKnown( tmplate.brand(), tmplate.part() ) )
+                {
+                        qWarning() << "Duplicate template name: " << tmplate.name();
+                        return;
+                }
+
+                QString fileName = userTemplateFileName( tmplate.brand(), tmplate.part() );
+
                 // Write file
                 if ( XmlTemplateCreator().writeTemplate( tmplate, fileName ) )
                 {

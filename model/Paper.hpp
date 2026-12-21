@@ -32,6 +32,8 @@ namespace glabels::model
 
         class Paper
         {
+                Q_DECLARE_TR_FUNCTIONS(Paper)
+
         public:
                 enum Type
                 {
@@ -64,6 +66,8 @@ namespace glabels::model
                 QString pwgClass() const;
 
                 Type type() const;
+
+                QString description( Units units ) const;
 
                 bool isSizeIso() const;
                 bool isSizeUs() const;

@@ -513,6 +513,21 @@
     </message>
 </context>
 <context>
+    <name>Paper</name>
+    <message>
+        <source>Envelope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PreferencesDialog</name>
     <message>
         <source>gLabels - Preferences</source>
@@ -963,6 +978,13 @@
     </message>
 </context>
 <context>
+    <name>Template</name>
+    <message>
+        <source>Roll</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TemplateDesignerApplyPage</name>
     <message>
         <source>You have completed the gLabels Product Template Designer.  If you wish to accept and save your product template, click &quot;Save.&quot;</source>
@@ -1141,15 +1163,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Height:</source>
+        <source>Standard page size:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Width:</source>
+        <source>Custom page size:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Page size:</source>
+        <source>Page height:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Page width:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Label roll:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2432,14 +2462,6 @@
     </message>
     <message>
         <source>Please select the product page size.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Other</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Roll</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

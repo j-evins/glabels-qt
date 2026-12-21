@@ -22,6 +22,7 @@
 #include "XmlTemplateCreator.hpp"
 
 #include "Db.hpp"
+#include "Settings.hpp"
 #include "Template.hpp"
 #include "XmlUtil.hpp"
 
@@ -39,10 +40,15 @@ namespace glabels::model
                 QDomElement root = doc.createElement( "Glabels-templates" );
                 doc.appendChild( root );
 
+                auto oldXmlUnits = model::XmlUtil::units();  // Preserve
+                model::XmlUtil::setUnits( model::Settings::units() );  // Use current units from UI
+
                 for ( auto& tmplate : tmplates )
                 {
                         createTemplateNode( root, tmplate );
                 }
+
+                model::XmlUtil::setUnits( oldXmlUnits );  // Restore
 
                 QFile file( fileName );
 

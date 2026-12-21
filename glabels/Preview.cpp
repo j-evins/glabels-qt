@@ -97,19 +97,23 @@ namespace glabels
                 {
                         auto tmplate = mModel->tmplate();
 
-                        // For "Roll" templates, allow extra room to draw continuation break lines.
-                        model::Distance drawHeight = mModel->tmplate().pageHeight();
-                        model::Distance drawOffset = 0;
+                        model::Distance drawWidth = tmplate.pageWidth();
+                        model::Distance drawHeight = tmplate.pageHeight();
+                        model::Distance drawXOffset = 0;
+                        model::Distance drawYOffset = 0;
                         if ( tmplate.isRoll() )
                         {
+                                // For "Roll" templates, allow extra room for roll width and continuation break lines.
+                                drawWidth  = tmplate.rollWidth();
                                 drawHeight = 1.2 * tmplate.pageHeight();
-                                drawOffset = 0.1 * tmplate.pageHeight();
+                                drawXOffset = 0.1 * tmplate.pageHeight();
+                                drawYOffset = 0.1 * tmplate.pageHeight();
                         }
 
                         // Set scene up with a 5% margin around paper
-                        model::Distance x = -0.05 * tmplate.pageWidth();
-                        model::Distance y = -0.05 * drawHeight - drawOffset;
-                        model::Distance w = 1.10 * tmplate.pageWidth();
+                        model::Distance x = -0.05 * drawWidth - drawYOffset;
+                        model::Distance y = -0.05 * drawHeight - drawYOffset;
+                        model::Distance w = 1.10 * drawWidth;
                         model::Distance h = 1.10 * drawHeight;
 
                         mScene->setSceneRect( x.pt(), y.pt(), w.pt(), h.pt() );

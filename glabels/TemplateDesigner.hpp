@@ -82,6 +82,8 @@ namespace glabels
         private:
                 int nextId() const override;
 
+                double pageWidth();
+                double pageHeight();
                 double itemWidth();
                 double itemHeight();
                 double itemXWaste();
